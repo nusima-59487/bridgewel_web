@@ -83,7 +83,6 @@ pub async fn get_news_post(
                 .filter(|(t, p)| *t > current_timestamp && p.id == id)
                 .next();
             if let Some((_, matched_post)) = filtered_posts {
-                println!("ooo there's a match");
                 let description: String = matched_post.content.chars().take(200).collect();
                 let timestamp = Timestamp::from_unix_timestamp(matched_post.timestamp).unwrap();
                 let timestamp_rfc3339 = timestamp.to_rfc3339();
@@ -172,7 +171,6 @@ pub async fn get_news_post(
     }
 
     let full_message = full_message_vec.join("\n\n");
-    println!("Full message: {}", full_message);
 
     let Some(initial_message) = initial_message else {
         return Err(Custom(
@@ -268,7 +266,6 @@ pub async fn get_news_list(
                     .unwrap() // nah this won't throw an error
                     .as_secs() as i64;
                 if *expiry_timestamp > current_timestamp {
-                    println!("Cache called!");
                     return Ok(Json(posts.to_vec()));
                 }
             }
@@ -312,7 +309,6 @@ pub async fn get_news_list(
             let title = e.name.clone();
             let og_msg_id = MessageId::new(e.id.get());
             let applied_tags = e.applied_tags.clone();
-            println!("{applied_tags:?}, available: {available_tags:?}");
             let Ok(og_message) = e.message(discord_http, og_msg_id).await else {
                 return None;
             };
@@ -362,7 +358,6 @@ pub async fn get_news_list(
             let title = e.name.clone();
             let og_msg_id = MessageId::new(e.id.get());
             let applied_tags = e.applied_tags.clone();
-            println!("{applied_tags:?}, available: {available_tags:?}");
             let Ok(og_message) = e.message(discord_http, og_msg_id).await else {
                 return None;
             };
