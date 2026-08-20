@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="/favicon.ico" type="image/x-icon">
+  <title>{{ title }}</title>
+
+  {% block metatags %}
+  <meta name="title" content="{{ title }}">
+  <meta name="description" content="{{ description }}">
+  <meta name="keywords" content="minecraft city server, minecraft city, minecraft, minecraft builds, minecraft server, roleplay">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#FEDA00">
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://bridgewel.serv.gs/" />
+  <meta property="og:title" content="{{ title }}" />
+  <meta property="og:description" content="{{ description }}" />
+  <meta property="og:image" content="/public/bg-{{page}}.png" />
+
+  <!-- X (Twitter) -->
+  <meta property="twitter:card" content="summary_large_image" />
+  <meta property="twitter:url" content="https://bridgewel.serv.gs/" />
+  <meta property="twitter:title" content="{{ title }}" />
+  <meta property="twitter:description" content="{{ description }}" />
+  <meta property="twitter:image" content="/public/bg-{{page}}.png" />
+  {% endblock %}
+
+
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Questrial&display=swap" rel="stylesheet">
+</head>
+<body class="font-['Questrial',serif] bg-slate-800 text-white">
+  {% include "components/nav" %}
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  {% include "components/footer" %}
+</body>
+<script>
+  async function copy_server_ip(element) {
+    try {
+      await navigator.clipboard.writeText("bridgewel.serv.gs");
+      element.getElementsByClassName("serviptooltip")[0].innerText = "Copied!";
+      setTimeout(() => {
+          element.getElementsByClassName("serviptooltip")[0].innerText = "Click me to copy";
+      }, 3000);
+    } catch (err) {
+      console.error("Failed to copy server ip");
+    }
+  }
+</script>
+</html>

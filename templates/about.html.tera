@@ -1,0 +1,11 @@
+{% extends "components/base" %}
+{% block content %}
+<section class="h-96 bg-[url(/public/bg-about.png)] md:bg-[length:100%_auto] bg-local bg-no-repeat bg-center">
+  <div class="container mx-auto px-8 py-5 h-full flex justify-center-safe flex-col">
+    <h1 class="text-5xl ps-4 text-shadow-lg/20 font-bold text-yellow-500">About Us</h1>
+  </div>
+</section>
+<section class="container mx-auto px-8 py-5" id="desc">
+    <h2>About us</h2>
+</section>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "components/base" %}
+{% block content %}
+<section class="container mx-auto px-8 py-5" id="desc">
+    <h1 class="text-3xl font-bold mb-3">Resources</h1>
+    <p>Nothing here...</p>
+</section>
+{% endblock %}

@@ -1,0 +1,12 @@
+[package]
+name = "bridgewel_web"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+futures = "0.3.34"
+rocket = { version = "0.5.1", features = ["json"] }
+rocket_dyn_templates = { version = "0.2.0", features = ["tera"] }
+serde = { version = "1.0.228", features = ["derive"] }
+serenity = { version = "0.12.5", features = ["model"] }
+tokio = { version = "1.53.0" }
