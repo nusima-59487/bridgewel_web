@@ -20,18 +20,30 @@ struct DiscordCache {
     news_post: RwLock<Vec<(i64, NewsPost)>>,
 }
 
-pub type DiscordClientState = State<Arc<Http>>;
+pub type DiscordClientState = State<Option<Arc<Http>>>;
 
 #[rocket::main]
 async fn main() -> Result<(), rocket::Error> {
-    let discord_token = std::env::var("DISCORD_TOKEN").expect("DISCORD_TOKEN env var missing");
+    let discord_token = std::env::var("DISCORD_TOKEN").ok();
 
     let intents =
         GatewayIntents::GUILDS | GatewayIntents::GUILD_MESSAGES | GatewayIntents::MESSAGE_CONTENT;
-    let mut discord_client = Client::builder(&discord_token, intents)
-        .await
-        .expect("yo there's an error creating discord client");
-    let discord_http = discord_client.http.clone();
+    let discord_client = if let Some(tkn) = discord_token {
+        let shi = Client::builder(&tkn, intents)
+            .await
+            .inspect_err(|e| eprintln!("Failed to start discord client: {e}"))
+            .ok();
+        shi
+    } else {
+        eprintln!("Missing DISCORD_TOKEN! All discord functionalities will be unavailable");
+        None
+    };
+
+    let discord_http = if let Some(ref client) = discord_client {
+        Some(client.http.clone())
+    } else {
+        None
+    };
 
     let rocket_task = rocket::build()
         .manage(discord_http)
@@ -56,11 +68,15 @@ async fn main() -> Result<(), rocket::Error> {
         .attach(Template::fairing())
         .launch();
 
-    let discord_task = discord_client.start();
-
-    tokio::select! {
-        _ = discord_task => println!("Discord task stopped"),
-        _ = rocket_task => println!("Rocket task stopped"),
+    if let Some(mut discord_client) = discord_client {
+        let discord_task = discord_client.start();
+        tokio::select! {
+            _ = discord_task => println!("Discord task stopped"),
+            _ = rocket_task => println!("Rocket task stopped"),
+        }
+    } else {
+        let _ = rocket_task.await;
     }
+
     return Ok(());
 }

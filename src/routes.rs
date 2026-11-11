@@ -102,7 +102,12 @@ pub async fn get_news_post(
         }
     }
 
-    let discord_http = discord_state.inner();
+    let Some(discord_http) = discord_state.inner() else {
+        return Err(Custom(
+            Status::ServiceUnavailable,
+            "Discord bot is down: Missing DISCORD_TOKEN",
+        ));
+    };
 
     // tags
     let Ok(Channel::Guild(forum_channel)) = ChannelId::new(DISCORD_NEWS_CHANNEL_ID)
@@ -272,7 +277,12 @@ pub async fn get_news_list(
         }
     }
 
-    let discord_http = discord_state.inner();
+    let Some(discord_http) = discord_state.inner() else {
+        return Err(Custom(
+            Status::ServiceUnavailable,
+            RawJson("{\"error\": \"Discord bot is down: Missing DISCORD_TOKEN\"}"),
+        ));
+    };
     let Ok(Channel::Guild(target_channel)) = ChannelId::new(DISCORD_NEWS_CHANNEL_ID)
         .to_channel(discord_http)
         .await
