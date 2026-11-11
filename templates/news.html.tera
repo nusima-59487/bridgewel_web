@@ -60,16 +60,19 @@
   </div>
   <script>
     fetch("/get_news_list")
-      .then((e) => {
-        if (!e.ok) {
-          alert(`Failed to fetch news: Status ${e.status}`);
+      .then((response) => {
+        if (!response.ok) {
+          // Return the text promise along with the status to the next link
+          return response.json().then(json => {
+            throw new Error(`HTTP ${response.status} - ${json.error}`);
+          });
         }
-        return e.json();
+        return response.json();
       })
-      .then(data => {
+      .then(json => {
         var to_display = "";
 
-        for (post of data) {
+        for (post of json) {
           const date = new Date(post.timestamp * 1000);
           var machine_date = date.toISOString();
           var display_date = date.toISOString().split(/[T\.]/).slice(0, 2).join(" ");
@@ -131,6 +134,13 @@
       })
       .catch((error) => {
         console.error("Failed to fetch news:", error);
+        document.getElementById("posts-container").innerHTML = `<div class="w-full py-4">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" class="bi bi-x-circle w-16 lg:w-1/15 h-auto mx-auto pb-2 lg:pb-4" viewBox="0 0 16 16">
+          <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16"></path>
+          <path d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708"></path>
+        </svg>
+            <p class="text-center">${error}</p>
+        </div>`;
       })
   </script>
 </section>
