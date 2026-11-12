@@ -50,3 +50,4 @@ jobs:
           port: ${{ secrets.SERVER_PORT }}
           source: "app.tar.gz"
           target: "/"
+          overwrite: true
