@@ -8,11 +8,15 @@ on:
       - 'Cargo.toml'
   workflow_dispatch:    
 
+permissions:
+  contents: write
+
 jobs:
   check-version:
     runs-on: ubuntu-latest
     outputs:
       version_changed: ${{ steps.diff.outputs.changed }}
+      new_version: ${{ steps.diff.outputs.version }}
 
     steps:
       - name: Checkout Repo
@@ -23,7 +27,9 @@ jobs:
         name: Cargo.toml version change check
         run: |
           if git diff HEAD~1 HEAD -- Cargo.toml | grep -E '^\+version\s*='; then
+            VERSION=$(grep -m1 '^version' Cargo.toml | sed -E 's/version = "(.*)"/\1/')
             echo "changed=true" >> $GITHUB_OUTPUT
+            echo "version=$VERSION" >> $GITHUB_OUTPUT
           else
             echo "changed=false" >> $GITHUB_OUTPUT
           fi
@@ -52,3 +58,20 @@ jobs:
           local_path: "./app.tar.gz"
           remote_path: "./bridgewel_web/"
           sftp_only: true
+
+      
+
+  add-tag:
+    needs: check-version
+    if: github.event_name == 'push' && needs.check-version.outputs.version_changed == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create and push Git tag
+        run: |
+          TAG="v${{ needs.check-version.outputs.new_version }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@://github.com"
+          if ! git rev-parse "$TAG" >/dev/null 2>&1; then
+            git tag -a "$TAG" -m "Release $TAG"
+            git push origin "$TAG"
+          fi
