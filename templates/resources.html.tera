@@ -2,7 +2,7 @@
 {% block content %}
 <section class="container mx-auto px-8 py-5" id="desc">
     <h1 class="text-3xl font-bold mb-3">Resources</h1>
-    
+
     <div class="mb-3">
         <a href="/public/resources/temp_constitution_of_bridgewel_federation_en.pdf" class="underline decoration-yellow-500 decoration-1 hover:text-slate-400">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-filetype-pdf inline me-1" viewBox="0 0 16 16">
@@ -15,7 +15,11 @@
             </svg>temp_constitution_of_bridgewel_federation_ch.pdf
         </a><br>
     </div>
-    
-    
+
+    <!--temp-->
+    <script>
+      console.log("bridgewel_web v{{ appver }}")
+    </script>
+
 </section>
 {% endblock %}

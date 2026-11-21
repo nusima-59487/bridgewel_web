@@ -15,6 +15,8 @@ use rocket::{
 use rocket_dyn_templates::{Template, context};
 use serenity::all::{Channel, ChannelId, ChannelType, GetMessages, Message, MessageId, Timestamp};
 
+const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
+
 const DISCORD_NEWS_CHANNEL_ID: u64 = 1539115865252044911;
 #[rocket::get("/")]
 pub fn get_index_page() -> Template {
@@ -59,7 +61,9 @@ pub fn get_resources_page() -> Template {
         context! {
             title: "Resources | Bridgewel",
             page: "resources",
-            description: "List of resources for Bridgewel, including laws"
+            description: "List of resources for Bridgewel, including laws",
+            // temp
+            appver: APP_VERSION,
         },
     )
 }
