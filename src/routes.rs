@@ -87,7 +87,12 @@ pub async fn get_news_post(
                 .filter(|(t, p)| *t > current_timestamp && p.id == id)
                 .next();
             if let Some((_, matched_post)) = filtered_posts {
-                let description: String = matched_post.content.chars().take(200).collect();
+                let description: String = matched_post
+                    .content
+                    .chars()
+                    .take(200)
+                    .chain("...".chars())
+                    .collect();
                 let timestamp = Timestamp::from_unix_timestamp(matched_post.timestamp).unwrap();
                 let timestamp_rfc3339 = timestamp.to_rfc3339();
                 let timestamp_display = format!("{}", timestamp.format("%Y-%m-%d %H:%M:%S"));
@@ -202,7 +207,12 @@ pub async fn get_news_post(
         })
         .nth(0)
         .map(|a| a.url);
-    let desc: String = full_message.clone().chars().take(100).collect();
+    let desc: String = full_message
+        .clone()
+        .chars()
+        .take(200)
+        .chain("...".chars())
+        .collect();
     let timestamp_rfc3339 = timestamp.to_rfc3339();
     let timestamp_display = format!("{}", timestamp.format("%Y-%m-%d %H:%M:%S"));
     let post = NewsPost {

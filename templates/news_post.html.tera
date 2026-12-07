@@ -38,7 +38,7 @@
         </a>
     </p>
     <article id="article_main">
-        <header>
+        <header class="mb-3">
             <div class="py-3">
                 <h1 class="text-3xl/13.5 text-yellow-500 font-bold mb-3 bg-gray-700 inline p-3">{{ post.title }}</h1>
             </div>
@@ -58,12 +58,11 @@
                 </time>
 
             </p>
-            <p class="mb-3 text-lg" id="tags"></p>
+            <div class="mb-3 text-lg" id="tags"></div>
             {% if post.thumbnail_url %}
             <img src="{{ post.thumbnail_url }}" alt="Thumbnail" class="w-full lg:w-200 h-auto" />
             {% endif %}
         </header>
-        <hr class="my-8">
         <main class="text-lg preflight-escape" id="article_content">
         </main>
     </article>
@@ -72,7 +71,7 @@
       const all_tags = {{ post.tags | json_encode | safe }};
       console.log(all_tags);
       var lang = all_tags.filter(item => item.startsWith("lang:")).map(item => item.slice(5))[0];
-      tags = all_tags.filter(item => !item.startsWith("lang:")).map(map => `<span class="outline bg-slate-800 rounded-sm px-1 mx-1 inline-block">${map}</span>`).join("");
+      var tags = all_tags.filter(item => !item.startsWith("lang:")).map(map => `<span class="outline bg-slate-800 rounded-sm px-1 mx-1 inline-block">${map}</span> `).join("");
       if (lang != undefined) {
           document.getElementById("article_main").setAttribute("lang", lang);
       }

@@ -34,7 +34,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Questrial&display=swap" rel="stylesheet">
 </head>
-<body class="font-['Questrial',serif] bg-slate-800 text-white min-h-screen flex flex-col">
+<body class="font-['Questrial',serif] bg-slate-800 text-white min-h-screen flex flex-col selection:bg-slate-500/60">
   {% include "components/nav" %}
   <main class="flex-1">
     {% block content %}{% endblock %}
