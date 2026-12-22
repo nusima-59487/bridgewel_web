@@ -270,6 +270,11 @@ pub async fn get_robots_txt() -> Option<NamedFile> {
     NamedFile::open(Path::new("static/robots.txt")).await.ok()
 }
 
+#[rocket::get("/sitemap.xml")]
+pub async fn get_sitemap_xml() -> Option<NamedFile> {
+    NamedFile::open(Path::new("static/sitemap.xml")).await.ok()
+}
+
 #[rocket::get("/get_news_list")]
 pub async fn get_news_list(
     discord_state: &DiscordClientState,

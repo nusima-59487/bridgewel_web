@@ -62,6 +62,7 @@ async fn main() -> Result<(), rocket::Error> {
                 get_news_list,
                 get_favicon,
                 get_robots_txt,
+                get_sitemap_xml,
             ],
         )
         .mount("/public", FileServer::from("static"))

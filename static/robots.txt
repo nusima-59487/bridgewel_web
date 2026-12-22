@@ -1,4 +1,5 @@
 User-agent: *
+Sitemap: http://www.example.com/sitemap.xml
 Disallow: /map/tiles/
 Disallow: /map/js/
 Disallow: /map/standalone/
