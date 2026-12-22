@@ -9,7 +9,7 @@
   <h2 class="text-3xl font-bold mb-3">News</h2>
   {# <p class="mb-5">All news can be viewed <a class="underline decoration-yellow-500 decoration-2 hover:text-slate-400" href="https://discord.com/channels/1233144974963380297/1539115865252044911" target="_blank">here</a> in our Discord server</p> #}
 
-  <div id="posts-container" class="flex flex-row flex-wrap gap-y-10 gap-x-6 justify-between">
+  <div id="posts-container" class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-y-10 gap-x-15">
 
   <!-- skeleton -->
     <article class="bg-gray-700 w-full lg:w-[450px] xl:w-[380px] 2xl:w-[450px] p-5 animate-pulse">
