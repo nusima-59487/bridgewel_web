@@ -1,9 +1,14 @@
 use std::{
+    collections::VecDeque,
     path::Path,
     time::{SystemTime, UNIX_EPOCH},
 };
 
-use crate::{DiscordCache, DiscordClientState, json_structures::NewsPost, utils::map_forum_tags};
+use crate::{
+    DiscordCache, DiscordClientState,
+    json_structures::NewsPost,
+    utils::{self, image_url_to_html, map_forum_tags},
+};
 use futures::stream::{self, StreamExt};
 use rocket::{
     self, State,
@@ -87,12 +92,6 @@ pub async fn get_news_post(
                 .filter(|(t, p)| *t > current_timestamp && p.id == id)
                 .next();
             if let Some((_, matched_post)) = filtered_posts {
-                let description: String = matched_post
-                    .content
-                    .chars()
-                    .take(200)
-                    .chain("...".chars())
-                    .collect();
                 let timestamp = Timestamp::from_unix_timestamp(matched_post.timestamp).unwrap();
                 let timestamp_rfc3339 = timestamp.to_rfc3339();
                 let timestamp_display = format!("{}", timestamp.format("%Y-%m-%d %H:%M:%S"));
@@ -102,7 +101,6 @@ pub async fn get_news_post(
                         post: matched_post,
                         title: format!("{} | News | Bridgewel", matched_post.title.clone()),
                         page: "news",
-                        description: description,
                         timestamp_rfc3339,
                         timestamp_display,
                     },
@@ -156,7 +154,6 @@ pub async fn get_news_post(
 
     let applied_tags = target_post_ch.applied_tags;
     let tags = map_forum_tags(applied_tags, &available_tags);
-    // let lang_tags = tags.iter().filter(|e| e.starts_with("lang:")).cloned().next().map(|st| st.split_off(5));
 
     let Ok(messages) = target_post_ch
         .id
@@ -168,8 +165,11 @@ pub async fn get_news_post(
             "Failed to fetch messages in channel",
         ));
     };
-    let mut full_message_vec: Vec<String> = vec![];
+
+    let mut full_msg_html_vec: Vec<String> = vec![];
     let mut initial_message: Option<Message> = None;
+    let mut thumbnail_url: Option<String> = None;
+
     let mut message_iter = messages.into_iter().rev();
     while let Some(message) = message_iter.next() {
         if initial_message
@@ -181,10 +181,32 @@ pub async fn get_news_post(
         if initial_message.is_none() {
             initial_message = Some(message.clone());
         }
-        full_message_vec.push(message.content);
+
+        let message_html = utils::markdown_to_html(&message.content);
+        full_msg_html_vec.push(message_html);
+
+        // images
+        let mut images = message
+            .attachments
+            .iter()
+            .filter(|a| {
+                a.content_type
+                    .clone()
+                    .is_some_and(|mime| mime.starts_with("image/"))
+            })
+            .map(|a| a.url.clone())
+            .collect::<VecDeque<_>>();
+        // put them as thumbnail if none
+        if thumbnail_url.is_none()
+            && let Some(first) = images.pop_front()
+        {
+            thumbnail_url = Some(first);
+        }
+
+        full_msg_html_vec.extend(images.into_iter().map(|a| image_url_to_html(a)));
     }
 
-    let full_message = full_message_vec.join("\n\n");
+    let full_html = full_msg_html_vec.join("\n\n");
 
     let Some(initial_message) = initial_message else {
         return Err(Custom(
@@ -192,33 +214,22 @@ pub async fn get_news_post(
             "Thread exists but there are no messages inside???",
         ));
     };
+
     let Message {
         author,
-        attachments,
         timestamp,
+        content,
         ..
     } = initial_message;
-    let thumbnail_url = attachments
-        .into_iter()
-        .filter(|m| {
-            m.content_type
-                .as_ref()
-                .is_some_and(|mime| mime.starts_with("image/"))
-        })
-        .nth(0)
-        .map(|a| a.url);
-    let desc: String = full_message
-        .clone()
-        .chars()
-        .take(200)
-        .chain("...".chars())
-        .collect();
+
+    let desc: String = content.chars().take(200).chain("...".chars()).collect();
     let timestamp_rfc3339 = timestamp.to_rfc3339();
     let timestamp_display = format!("{}", timestamp.format("%Y-%m-%d %H:%M:%S"));
     let post = NewsPost {
         id: initial_message.id.get(),
         title: target_post_ch.name.clone(),
-        content: full_message,
+        description: desc,
+        content_html: full_html,
         author: author.name,
         timestamp: timestamp.unix_timestamp(),
         thumbnail_url,
@@ -253,7 +264,6 @@ pub async fn get_news_post(
             post,
             title: format!("{} | News | Bridgewel", target_post_ch.name.clone()),
             page: "news",
-            description: desc,
             timestamp_rfc3339,
             timestamp_display,
         },
@@ -358,11 +368,13 @@ pub async fn get_news_list(
                 })
                 .nth(0)
                 .map(|a| a.url);
+            let desc: String = content.chars().take(200).chain("...".chars()).collect();
             let timestamp = timestamp.unix_timestamp();
             Some(NewsPost {
                 id: e.id.get(),
                 title,
-                content,
+                description: desc,
+                content_html: String::new(),
                 author,
                 timestamp,
                 thumbnail_url,
@@ -407,11 +419,13 @@ pub async fn get_news_list(
                 })
                 .nth(0)
                 .map(|a| a.url);
+            let desc: String = content.chars().take(200).chain("...".chars()).collect();
             let timestamp = timestamp.unix_timestamp();
             Some(NewsPost {
                 id: e.id.get(),
                 title,
-                content,
+                description: desc,
+                content_html: String::new(),
                 author,
                 timestamp,
                 thumbnail_url,

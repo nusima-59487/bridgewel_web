@@ -14,7 +14,8 @@ pub struct NewsPost {
     #[serde(serialize_with = "serialize_u64_as_string")]
     pub id: u64,
     pub title: String,
-    pub content: String,
+    pub description: String,
+    pub content_html: String,
     pub author: String,
     pub timestamp: i64,
     pub thumbnail_url: Option<String>,

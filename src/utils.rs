@@ -1,3 +1,4 @@
+use pulldown_cmark::{Options, Parser, html};
 use serenity::all::{ForumTag, ForumTagId};
 
 pub fn map_forum_tags(
@@ -17,4 +18,23 @@ pub fn map_forum_tags(
         }
     }
     return to_return;
+}
+
+pub fn markdown_to_html(markdown: &str) -> String {
+    let mut cmark_options = Options::empty();
+    // cmark_options.insert(Options::ENABLE_TABLES);
+    cmark_options.insert(Options::ENABLE_STRIKETHROUGH);
+    cmark_options.insert(Options::ENABLE_SMART_PUNCTUATION);
+    // cmark_options.insert(Options::ENABLE_MATH);
+    cmark_options.insert(Options::ENABLE_SUPERSCRIPT);
+    cmark_options.insert(Options::ENABLE_SUBSCRIPT);
+
+    let parser = Parser::new_ext(markdown, cmark_options);
+
+    let mut html_output = String::new();
+    html::push_html(&mut html_output, parser);
+    return ammonia::clean(&html_output);
+}
+pub fn image_url_to_html(img_url: String) -> String {
+    format!("<img src=\"{img_url}\" class=\"w-full lg:w-200 h-auto\" />")
 }
