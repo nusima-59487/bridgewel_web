@@ -1,5 +1,5 @@
 User-agent: *
-Sitemap: http://www.example.com/sitemap.xml
+Sitemap: https://bridgewel.serv.gs/sitemap.xml
 Disallow: /map/tiles/
 Disallow: /map/js/
 Disallow: /map/standalone/
