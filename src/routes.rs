@@ -14,7 +14,7 @@ use rocket::{
     self, State,
     fs::NamedFile,
     http::Status,
-    response::{content::RawJson, status::Custom},
+    response::{Redirect, content::RawJson, status::Custom},
     serde::json::Json,
 };
 use rocket_dyn_templates::{Template, context};
@@ -33,6 +33,11 @@ pub fn get_index_page() -> Template {
             description: "Explore Bridgewel, a fictional Minecraft Nation Server! "
         },
     )
+}
+
+#[rocket::get("/index.html")]
+pub fn get_index_html() -> Redirect {
+    Redirect::permanent("/")
 }
 
 #[rocket::get("/about")]
