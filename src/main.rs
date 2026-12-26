@@ -55,6 +55,7 @@ async fn main() -> Result<(), rocket::Error> {
             "/",
             rocket::routes![
                 get_index_page,
+                get_index_html,
                 get_about_page,
                 get_news_page,
                 get_news_post,
