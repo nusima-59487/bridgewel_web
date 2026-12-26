@@ -59,7 +59,7 @@
     </article>
   </div>
   <script>
-    fetch("/get_news_list")
+    fetch("/api/news")
       .then((response) => {
         if (!response.ok) {
           // Return the text promise along with the status to the next link

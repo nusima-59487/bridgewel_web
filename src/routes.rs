@@ -285,7 +285,7 @@ pub async fn get_sitemap_xml() -> Option<NamedFile> {
     NamedFile::open(Path::new("static/sitemap.xml")).await.ok()
 }
 
-#[rocket::get("/get_news_list")]
+#[rocket::get("/api/news")]
 pub async fn get_news_list(
     discord_state: &DiscordClientState,
     cache_state: &State<DiscordCache>,
