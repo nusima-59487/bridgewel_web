@@ -45,7 +45,8 @@ impl EventHandler for DcEventHandler {
             let _ = incoming.react(&ctx, '❌').await;
             let _ = incoming
                 .channel_id
-                .say(&ctx, "Your attachment does not have a file extension ;(");
+                .say(&ctx, "Your attachment does not have a file extension ;(")
+                .await;
             return;
         };
 
@@ -60,10 +61,13 @@ impl EventHandler for DcEventHandler {
             .join(format!("{current_timestamp}.{file_ext}"));
         if filepath.exists() {
             let _ = incoming.react(&ctx, '❌').await;
-            let _ = incoming.channel_id.say(
-                &ctx,
-                "You've sent too many files at once! Please try again later. ;(",
-            );
+            let _ = incoming
+                .channel_id
+                .say(
+                    &ctx,
+                    "You've sent too many files at once! Please try again later. ;(",
+                )
+                .await;
             return;
         }
         if let Some(parent) = filepath.parent() {
@@ -72,7 +76,8 @@ impl EventHandler for DcEventHandler {
                 let _ = incoming.react(&ctx, '❌').await;
                 let _ = incoming
                     .channel_id
-                    .say(&ctx, "An error occured! Please try again later. ;(");
+                    .say(&ctx, "An error occured! Please try again later. ;(")
+                    .await;
                 return;
             };
         }
@@ -80,10 +85,13 @@ impl EventHandler for DcEventHandler {
         // downloading
         let Ok(content) = attachment.download().await else {
             let _ = incoming.react(&ctx, '❌').await;
-            let _ = incoming.channel_id.say(
-                &ctx,
-                "Failed to download the file! Please try again later. ;(",
-            );
+            let _ = incoming
+                .channel_id
+                .say(
+                    &ctx,
+                    "Failed to download the file! Please try again later. ;(",
+                )
+                .await;
             return;
         };
 
@@ -94,7 +102,8 @@ impl EventHandler for DcEventHandler {
             let _ = incoming.react(&ctx, '❌').await;
             let _ = incoming
                 .channel_id
-                .say(&ctx, "Failed to save file! Please try again later. ;(");
+                .say(&ctx, "Failed to save file! Please try again later. ;(")
+                .await;
             return;
         }
 
