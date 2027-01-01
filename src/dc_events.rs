@@ -124,7 +124,7 @@ impl EventHandler for DcEventHandler {
             .say(
                 &ctx,
                 format!(
-                    "https://bridgewel.serv.gs/public/{}",
+                    "<https://bridgewel.serv.gs/public/{}>",
                     filepath
                         .strip_prefix(PUBLIC_FILES_PATH)
                         .unwrap()
