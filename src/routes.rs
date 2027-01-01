@@ -5,7 +5,7 @@ use std::{
 };
 
 use crate::{
-    DiscordCache, DiscordClientState,
+    DISCORD_NEWS_CHANNEL_ID, DiscordCache, DiscordClientState,
     json_structures::NewsPost,
     utils::{self, image_url_to_html, map_forum_tags},
 };
@@ -22,7 +22,6 @@ use serenity::all::{Channel, ChannelId, ChannelType, GetMessages, Message, Messa
 
 const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
 
-const DISCORD_NEWS_CHANNEL_ID: u64 = 1539115865252044911;
 #[rocket::get("/")]
 pub fn get_index_page() -> Template {
     Template::render(
