@@ -16,11 +16,9 @@ pub struct DcEventHandler;
 impl EventHandler for DcEventHandler {
     async fn message(&self, ctx: Context, incoming: Message) {
         if incoming.author.bot {
-            eprintln!("bot");
             return;
         }
         if incoming.guild_id.is_some() {
-            eprintln!("in server");
             return;
         }
         let is_author_guild_member = TARGET_GUILD_ID
@@ -28,15 +26,12 @@ impl EventHandler for DcEventHandler {
             .await
             .is_ok();
         if !is_author_guild_member {
-            eprintln!("is not in dcs");
             return;
         }
         if incoming.attachments.is_empty() {
-            eprintln!("no attachments");
             return;
         }
         let Some(attachment) = incoming.attachments.iter().next().cloned() else {
-            eprintln!("no attachments 2");
             return;
         };
         if !(attachment
@@ -44,11 +39,9 @@ impl EventHandler for DcEventHandler {
             .clone()
             .is_some_and(|mime| mime.starts_with("image/")))
         {
-            eprintln!("wrong file type");
             return;
         }
         let Some(file_ext) = attachment.filename.rsplitn(2, '.').next() else {
-            eprintln!("no file extension");
             let _ = incoming.react(&ctx, '❌').await;
             let _ = incoming
                 .channel_id
@@ -66,9 +59,7 @@ impl EventHandler for DcEventHandler {
             .join(PUBLIC_UPLOADS_PATH)
             .join(incoming.author.id.get().to_string())
             .join(format!("{current_timestamp}.{file_ext}"));
-        eprintln!("Filepath: {}", filepath.to_string_lossy());
         if filepath.exists() {
-            eprintln!("file alr exists!");
             let _ = incoming.react(&ctx, '❌').await;
             let _ = incoming
                 .channel_id
@@ -93,7 +84,6 @@ impl EventHandler for DcEventHandler {
 
         // downloading
         let Ok(content) = attachment.download().await else {
-            eprintln!("failed to download");
             let _ = incoming.react(&ctx, '❌').await;
             let _ = incoming
                 .channel_id
